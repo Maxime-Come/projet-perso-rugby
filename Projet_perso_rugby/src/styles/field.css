@@ -1,0 +1,140 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #18202a;
+  color: #eee;
+  min-height: 100vh;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.picker-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #aaa;
+}
+
+#replay-btn {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  background: #30c878;
+  color: #121820;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  align-self: flex-end;
+}
+
+#replay-btn:hover {
+  background: #27ae60;
+}
+
+#field-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.field-svg {
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.field-grass {
+  fill: #2f6b32;
+}
+
+.field-line {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 0.15;
+  fill: none;
+}
+
+.field-guide {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.08;
+  fill: none;
+}
+
+.field-dashed-guide {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.1;
+  stroke-dasharray: 0.9 0.9;
+  fill: none;
+}
+
+.field-labels text {
+  fill: rgba(255, 255, 255, 0.78);
+  font-size: 1.35px;
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+}
+
+.direction-arrow line,
+.direction-arrow path {
+  stroke: #f4d35e;
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.direction-arrow text {
+  fill: #f4d35e;
+  font-size: 1.35px;
+  font-weight: 800;
+}
+
+.player-marker circle {
+  stroke: #fff;
+  stroke-width: 0.12;
+}
+
+.player-marker text {
+  fill: #fff;
+  font-size: 1.4px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ball-marker ellipse {
+  fill: #f5f5dc;
+  stroke: #8b4513;
+  stroke-width: 0.08;
+}
