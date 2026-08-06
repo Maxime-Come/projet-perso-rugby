@@ -15,6 +15,127 @@ function lerpPosition(from, to, t) {
 }
 
 /**
+ * Interpolate one ordered timeline of points at a given time.
+ */
+function interpolateTimeline(points, timeMs) {
+  if (!points || points.length === 0) return null;
+
+  const ordered = [...points].sort((a, b) => a.timeMs - b.timeMs);
+  if (timeMs <= ordered[0].timeMs) return { ...ordered[0] };
+
+  const last = ordered[ordered.length - 1];
+  if (timeMs >= last.timeMs) return { ...last };
+
+  for (let i = 0; i < ordered.length - 1; i++) {
+    const from = ordered[i];
+    const to = ordered[i + 1];
+    if (timeMs >= from.timeMs && timeMs <= to.timeMs) {
+      const duration = to.timeMs - from.timeMs;
+      const t = duration > 0 ? (timeMs - from.timeMs) / duration : 0;
+      return {
+        ...to,
+        ...lerpPosition(from, to, t),
+      };
+    }
+  }
+
+  return null;
+}
+
+function stripTimelineMeta(point) {
+  if (!point) return null;
+  const { timeMs, ...position } = point;
+  return position;
+}
+
+function interpolatePlayersByTimeline(playerTimelines, timeMs) {
+  const players = {};
+
+  for (const [id, points] of Object.entries(playerTimelines ?? {})) {
+    const position = stripTimelineMeta(interpolateTimeline(points, timeMs));
+    if (position?.x != null && position?.y != null) {
+      players[id] = position;
+    }
+  }
+
+  return players;
+}
+
+function resolveBallEvent(event, players) {
+  if (!event) return null;
+
+  if (event.carrier && players[event.carrier]) {
+    const carrier = players[event.carrier];
+    return {
+      x: carrier.x,
+      y: carrier.y,
+      carrier: event.carrier,
+    };
+  }
+
+  if (event.x != null && event.y != null) {
+    return {
+      x: event.x,
+      y: event.y,
+      carrier: event.carrier ?? null,
+    };
+  }
+
+  return null;
+}
+
+function interpolateBallTimeline(ballTimeline, playerTimelines, players, timeMs) {
+  if (!ballTimeline || ballTimeline.length === 0) return null;
+
+  const ordered = [...ballTimeline].sort((a, b) => a.timeMs - b.timeMs);
+  if (timeMs <= ordered[0].timeMs) {
+    return resolveBallEvent(ordered[0], players);
+  }
+
+  const last = ordered[ordered.length - 1];
+  if (timeMs >= last.timeMs) {
+    return resolveBallEvent(last, players);
+  }
+
+  let previous = ordered[0];
+  let next = ordered[1];
+
+  for (let i = 0; i < ordered.length - 1; i++) {
+    if (timeMs >= ordered[i].timeMs && timeMs <= ordered[i + 1].timeMs) {
+      previous = ordered[i];
+      next = ordered[i + 1];
+      break;
+    }
+  }
+
+  if (previous.carrier && next.carrier && previous.carrier === next.carrier) {
+    return resolveBallEvent(previous, players);
+  }
+
+  const previousPlayers = interpolatePlayersByTimeline(playerTimelines, previous.timeMs);
+  const nextPlayers = interpolatePlayersByTimeline(playerTimelines, next.timeMs);
+  const from = resolveBallEvent(previous, previousPlayers);
+  const to = resolveBallEvent(next, nextPlayers);
+
+  if (!from || !to) return from ?? to;
+
+  const duration = next.timeMs - previous.timeMs;
+  const t = duration > 0 ? (timeMs - previous.timeMs) / duration : 0;
+  return {
+    ...lerpPosition(from, to, t),
+    carrier: null,
+  };
+}
+
+function interpolateTimelineVariant(variant, timeMs) {
+  const clampedTime = Math.max(0, Math.min(timeMs, variant.durationMs));
+  const players = interpolatePlayersByTimeline(variant.players, clampedTime);
+  const ball = interpolateBallTimeline(variant.ball, variant.players, players, clampedTime);
+
+  return { players, ball };
+}
+
+/**
  * Build initial positions from the first keyframe, carrying forward missing players.
  */
 function buildInitialState(keyframes) {
@@ -75,11 +196,16 @@ function resolveBall(ballKeyframe, players) {
 }
 
 /**
- * Interpolate state at a given time within a variant's keyframes.
- * @param {{ keyframes: object[], durationMs: number }} variant
+ * Interpolate state at a given time. The preferred format is a player-by-player
+ * timeline, with keyframes kept only for older configs.
+ * @param {{ players?: object, ball?: object[], keyframes?: object[], durationMs: number }} variant
  * @param {number} timeMs
  */
 export function interpolateAtTime(variant, timeMs) {
+  if (variant.players && variant.ball) {
+    return interpolateTimelineVariant(variant, timeMs);
+  }
+
   const { keyframes } = variant;
   if (!keyframes || keyframes.length === 0) {
     return { players: {}, ball: null };

@@ -24,9 +24,9 @@ body {
 .controls {
   display: flex;
   align-items: flex-end;
-  gap: 1.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .picker-group {
@@ -42,6 +42,31 @@ body {
   color: #aaa;
 }
 
+.control-select {
+  min-width: 190px;
+  height: 2.5rem;
+  padding: 0 2.4rem 0 0.75rem;
+  font-size: 0.95rem;
+  color: #f5f7fa;
+  background: #152238;
+  border: 1px solid #314258;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.picker-group-wide .control-select {
+  min-width: 320px;
+}
+
+.timeline-controls {
+  display: grid;
+  grid-template-columns: minmax(190px, auto) auto auto minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+#play-pause-btn,
 #replay-btn {
   padding: 0.6rem 1.2rem;
   font-size: 0.9rem;
@@ -54,8 +79,28 @@ body {
   align-self: flex-end;
 }
 
+#play-pause-btn:hover,
 #replay-btn:hover {
   background: #27ae60;
+}
+
+.timeline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+#timeline-range {
+  width: 100%;
+  accent-color: #30c878;
+}
+
+#time-output {
+  color: #d7dee8;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-bottom: 0.6rem;
 }
 
 #field-container {
@@ -137,4 +182,26 @@ body {
   fill: #f5f5dc;
   stroke: #8b4513;
   stroke-width: 0.08;
+}
+
+@media (max-width: 760px) {
+  .control-select,
+  .picker-group-wide .control-select {
+    min-width: min(100%, 320px);
+    width: 100%;
+  }
+
+  .picker-group {
+    width: 100%;
+  }
+
+  .timeline-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .timeline-controls .picker-group,
+  .timeline-group,
+  #time-output {
+    grid-column: 1 / -1;
+  }
 }

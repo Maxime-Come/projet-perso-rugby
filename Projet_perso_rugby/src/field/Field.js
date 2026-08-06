@@ -2,6 +2,7 @@ import { createPlayerMarker } from './PlayerMarker.js';
 import { createBallMarker, BALL_OFFSET } from './BallMarker.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const VIEWBOX_MARGIN_M = 2;
 
 export class Field {
   /**
@@ -62,7 +63,10 @@ export class Field {
     this.fieldConfig = fieldConfig;
     const { widthM, heightM, lines = [], verticalGuides = [], direction } = fieldConfig;
 
-    this.svg.setAttribute('viewBox', `0 0 ${widthM} ${heightM}`);
+    this.svg.setAttribute(
+      'viewBox',
+      `${-VIEWBOX_MARGIN_M} ${-VIEWBOX_MARGIN_M} ${widthM + VIEWBOX_MARGIN_M * 2} ${heightM + VIEWBOX_MARGIN_M * 2}`
+    );
     this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
     this.linesLayer.innerHTML = '';

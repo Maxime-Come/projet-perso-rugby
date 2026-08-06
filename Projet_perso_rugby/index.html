@@ -1,29 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Combinaisons rugby</title>
     <link rel="stylesheet" href="/src/styles/field.css" />
-    <link rel="stylesheet" href="/src/styles/picker.css" />
   </head>
   <body>
     <div id="app">
       <header class="controls">
         <div class="picker-group picker-group-wide">
-          <label class="picker-label">Mode</label>
-          <div id="mode-picker"></div>
+          <label class="picker-label">Catégorie</label>
+          <select id="category-select" class="control-select"></select>
         </div>
         <div class="picker-group">
           <label class="picker-label">Combinaison</label>
-          <div id="combo-picker"></div>
+          <select id="combo-select" class="control-select"></select>
         </div>
         <div class="picker-group">
           <label class="picker-label">Variante</label>
-          <div id="variant-picker"></div>
+          <select id="variant-select" class="control-select"></select>
         </div>
-        <button id="replay-btn" type="button">Rejouer</button>
       </header>
+      <section class="timeline-controls" aria-label="Contrôles de lecture">
+        <div class="picker-group">
+          <label class="picker-label">Mode de lecture</label>
+          <select id="playback-mode-select" class="control-select">
+            <option value="auto">Lecture automatique</option>
+            <option value="manual">Défilement manuel</option>
+          </select>
+        </div>
+        <button id="play-pause-btn" type="button">Pause</button>
+        <button id="replay-btn" type="button">Rejouer</button>
+        <div class="timeline-group">
+          <label class="picker-label" for="timeline-range">Frise temporelle</label>
+          <input id="timeline-range" type="range" min="0" max="100" value="0" step="10" />
+        </div>
+        <output id="time-output" for="timeline-range">0.0 s / 0.0 s</output>
+      </section>
       <main id="field-container"></main>
     </div>
     <script type="module" src="/src/main.js"></script>
