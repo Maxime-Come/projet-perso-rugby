@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "combi-rugby-rochc",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-08-06",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "AUTH_CONFIG",
+      "id": "e795e85b9505462b8cb2da28a03657db"
+    }
+  ]
+}

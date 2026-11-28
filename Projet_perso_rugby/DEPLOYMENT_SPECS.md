@@ -66,10 +66,13 @@ Stockage cible :
 
 ```text
 Cloudflare KV
-  PASSWORD_HASH = hash du mot de passe
+  PASSWORD_HASH = hash HMAC-SHA256 sale du mot de passe
 ```
 
 Le Worker compare le mot de passe soumis au hash stocke dans KV.
+
+Pour rester compatible avec le plan gratuit Cloudflare Workers, le hash de mot de
+passe utilise HMAC-SHA256 avec un sel aleatoire plutot qu'un KDF couteux type PBKDF2.
 
 ## Administration
 
@@ -109,30 +112,35 @@ navigateur. Il n'y a pas de connexion persistante au serveur.
 URL gratuite cible :
 
 ```text
-https://nom-du-projet.nom-du-compte.workers.dev
+https://combi-rugby-rochc.mcome.workers.dev
 ```
 
 Un domaine personnalise pourra etre ajoute plus tard si besoin.
 
 ## Plan d'implementation
 
-1. Ajouter la configuration Cloudflare Worker.
-2. Adapter le build pour produire les assets Vite dans `dist/`.
+1. Ajouter la configuration Cloudflare Worker. Fait : `wrangler.jsonc`.
+2. Adapter le build pour produire les assets Vite dans `dist/`. Deja couvert par Vite.
 3. Ajouter un Worker qui :
    - sert la page de login si l'utilisateur n'est pas authentifie
    - verifie le mot de passe soumis
    - cree un cookie de session
    - sert les assets statiques si la session est valide
-4. Ajouter les headers de non-indexation.
-5. Ajouter un `robots.txt`.
-6. Configurer Cloudflare KV pour stocker `PASSWORD_HASH`.
-7. Documenter les commandes de deploiement.
-8. Tester localement.
-9. Deployer sur l'URL gratuite Cloudflare.
+   Fait : `worker/index.js`.
+4. Ajouter les headers de non-indexation. Fait dans le Worker.
+5. Ajouter un `robots.txt`. Fait : `public/robots.txt`.
+6. Configurer Cloudflare KV pour stocker `PASSWORD_HASH`. A faire cote Cloudflare.
+7. Documenter les commandes de deploiement. Fait : `DEPLOYMENT.md`.
+8. Tester localement. A faire apres configuration Wrangler/KV.
+9. Deployer sur l'URL gratuite Cloudflare. A faire apres configuration Cloudflare.
 
 ## Points a confirmer avant implementation
 
-- Nom public souhaite pour le projet Cloudflare.
-- Duree de session souhaitee apres saisie du mot de passe.
-- Politique en cas de mauvais mot de passe : message simple ou blocage temporaire.
-- Mot de passe initial a definir hors code.
+- Mot de passe initial a definir hors code, au moment de la configuration Cloudflare.
+
+## Decisions confirmees
+
+- Nom public souhaite pour le projet Cloudflare : `combi-rugby-rochc.mcome`.
+- Duree de session : 15 minutes sans activite.
+- Politique en cas de mauvais mot de passe : message simple, sans blocage temporaire.
+- Mot de passe initial : a definir plus tard, hors code.

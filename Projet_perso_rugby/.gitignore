@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 vite-dev*.log
+.dev.vars
+.wrangler
+wrangler-dev*.log
